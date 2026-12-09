@@ -1,15 +1,15 @@
 
 import {
-  Host,
-  FieldGroup,
-  Text,
   Button,
+  FieldGroup,
+  Host,
   TextInput,
-  useNativeState,
+  useNativeState
 } from '@expo/ui';
 
 import { useState } from 'react';
 import { Alert } from 'react-native';
+import { endpoints } from '../services/endpoints';
 // import { login } from '../services/auth';
 
 export default function LoginForm() {
@@ -28,9 +28,11 @@ export default function LoginForm() {
         password: password.value,
       };
 
-    //   const response = await login(loginData);
+      console.log('Login data:', loginData);
 
-      console.log('Login successful:', loginData);
+      const response = await endpoints.login(loginData);
+
+      console.log('Response:', response);
 
     } catch (error: any) {
       console.error(error);

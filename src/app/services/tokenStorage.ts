@@ -1,0 +1,37 @@
+
+import * as SecureStore from 'expo-secure-store';
+
+const ACCESS_TOKEN = 'access_token';
+const REFRESH_TOKEN = 'refresh_token';
+
+export const tokenStorage = {
+  async saveTokens(
+    accessToken: string,
+    refreshToken: string
+  ) {
+    await SecureStore.setItemAsync(
+      ACCESS_TOKEN,
+      accessToken
+    );
+
+    await SecureStore.setItemAsync(
+      REFRESH_TOKEN,
+      refreshToken
+    );
+  },
+
+  async getAccessToken() {
+    return SecureStore.getItemAsync(ACCESS_TOKEN);
+  },
+
+  async getRefreshToken() {
+    return SecureStore.getItemAsync(REFRESH_TOKEN);
+  },
+
+  async clearTokens() {
+    await SecureStore.deleteItemAsync(ACCESS_TOKEN);
+    await SecureStore.deleteItemAsync(REFRESH_TOKEN);
+  },
+};
+
+export default tokenStorage;
