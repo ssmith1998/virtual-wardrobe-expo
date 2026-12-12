@@ -1,14 +1,26 @@
 import { Stack } from 'expo-router';
+import { AuthProvider, useAuth } from '../auth/AuthContext';
+
+function RootNavigator() {
+  const { isAuthenticated } = useAuth();
+
+  return (
+    <Stack>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Protected guard={!isAuthenticated} redirectTo="tabs">
+        <Stack.Screen name="login" />
+      </Stack.Protected>
+      <Stack.Protected guard={isAuthenticated} redirectTo="login">
+        <Stack.Screen name="tabs" options={{ headerShown: false }} />
+      </Stack.Protected>
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   return (
-    <Stack>
-      <Stack.Protected guard={false} >
-          <Stack.Screen name="tabs" options={{ headerShown: false }} />
-      </Stack.Protected>
-      <Stack.Protected guard={true} >
-        <Stack.Screen name='login' />
-      </Stack.Protected>
-    </Stack>
+    <AuthProvider>
+      <RootNavigator />
+    </AuthProvider>
   );
 }
