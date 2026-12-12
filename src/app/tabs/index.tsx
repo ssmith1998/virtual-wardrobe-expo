@@ -1,9 +1,9 @@
-import { Alert, Platform, View, StyleSheet } from 'react-native';
+import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import Button from '../components/button';
-import ImageViewer from '../components/image-viewer';
 import { useAuth } from '../../auth/AuthContext';
+import WardrobeItem from '../components/app-wardrobe-item';
+import Button from '../components/button';
 
 const PlaceholderImage = require('../../../assets/images/dawgs.jpg');
 
@@ -22,15 +22,12 @@ export default function Index() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.imageContainer}>
-        <ImageViewer imgSource={PlaceholderImage} />
+        <Text style={{ color: 'white', fontSize: 24, textAlign: 'center' }}>
+          Welcome to the Virtual Wardrobe App!
+        </Text>
       </View>
       <View style={styles.footerContainer}>
-        <Button
-          theme="primary"
-          label="Choose a photo"
-          onPress={() => alert('You pressed a button.')}
-        />
-        <Button label="Use this photo" onPress={() => alert('You pressed a button.')} />
+        <WardrobeItem />
         <Button label="Log out" onPress={() => void handleSignOut()} />
       </View>
     </SafeAreaView>
