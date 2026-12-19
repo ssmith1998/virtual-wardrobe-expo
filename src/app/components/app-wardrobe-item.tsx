@@ -1,13 +1,13 @@
-import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 type AppWardrobeItemProps = {
   name: string;
-  image: ImageSourcePropType;
+  imageUrl: string;
   description: string;
   onPress: () => void;
 };
 
-export default function AppWardrobeItem({ name, image, description, onPress }: AppWardrobeItemProps) {
+export default function AppWardrobeItem({ name, imageUrl, description, onPress }: AppWardrobeItemProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -15,7 +15,7 @@ export default function AppWardrobeItem({ name, image, description, onPress }: A
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <Image source={image} style={styles.image} />
+      <Image source={{ uri: imageUrl }} style={styles.image} />
       <View style={styles.details}>
         <Text style={styles.name} numberOfLines={1}>
           {name}

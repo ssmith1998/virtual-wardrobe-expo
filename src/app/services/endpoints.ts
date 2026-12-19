@@ -7,6 +7,16 @@ export const endpoints = {
     api.post('/api/refresh', data),
   getUserProfile: () => api.get('/api/user/profile'),
   updateUserProfile: (data: any) => api.put('/api/user/profile', data),
+  getWardrobeItems: async () => api.get('/api/wardrobe'),
+  addWardrobeItem: (data: any) => api.post('/api/wardrobe/items', data),
+  updateWardrobeItem: (id: string, data: any) =>
+    api.put(`/api/wardrobe/items/${id}`, data),
+  deleteWardrobeItem: (id: string) => api.delete(`/api/wardrobe/items/${id}`),
+  getOutfitSuggestions: () => api.get('/api/outfits/suggestions'),
+  getOutfitDetails: (id: string) => api.get(`/api/outfits/${id}`),
+  createOutfit: (data: any) => api.post('/api/outfits', data),
+  updateOutfit: (id: string, data: any) => api.put(`/api/outfits/${id}`, data),
+  deleteOutfit: (id: string) => api.delete(`/api/outfits/${id}`),
 };
 
 export default endpoints;

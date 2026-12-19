@@ -31,9 +31,9 @@ export default function LoginForm({ onLoginError }: LoginFormProps) {
       });
 
       await tokenStorage.saveTokens(
-        JSON.stringify(response.data.token),
-        JSON.stringify(response.data.refresh_token),
-        JSON.stringify(response.data.refresh_token_expiration)
+        response.data.token,
+        response.data.refresh_token,
+        response.data.refresh_token_expiration
       );
 
       signIn();

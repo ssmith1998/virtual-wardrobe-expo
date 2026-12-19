@@ -1,33 +1,41 @@
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppCarousel from '../components/app-carousel';
 import AppWardrobeItem from '../components/app-wardrobe-item';
+import endpoints from '../services/endpoints';
 
-const PlaceholderImage = require('../../../assets/images/dawgs.jpg');
-
-const wardrobeItems = [
-  {
-    id: 'item-1',
-    name: 'Example Item 1',
-    image: PlaceholderImage,
-    description: 'A sample piece from your wardrobe.',
-  },
-  {
-    id: 'item-2',
-    name: 'Example Item 2',
-    image: PlaceholderImage,
-    description: 'A sample piece from your wardrobe.',
-  },
-  {
-    id: 'item-3',
-    name: 'Example Item 3',
-    image: PlaceholderImage,
-    description: 'A sample piece from your wardrobe.',
-  },
-];
+type WardrobeItem = {
+  id: string;
+  name: string;
+  imageUrl: string;
+  description: string;
+};
 
 export default function Index() {
+  const [wardrobeItems, setWardrobeItems] = useState<WardrobeItem[]>([]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    endpoints
+      .getWardrobeItems()
+      .then(({ data }) => {
+        if (isMounted) {
+          setWardrobeItems(data);
+        }
+      })
+      .catch((error: unknown) => {
+        if (isMounted) {
+          console.error('Error fetching wardrobe items:', error);
+        }
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.imageContainer}>
@@ -43,7 +51,7 @@ export default function Index() {
           renderItem={(item) => (
             <AppWardrobeItem
               name={item.name}
-              image={item.image}
+              imageUrl={item.imageUrl}
               description={item.description}
               onPress={() => console.log(`${item.name} pressed`)}
             />
