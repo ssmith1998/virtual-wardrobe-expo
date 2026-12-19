@@ -7,9 +7,9 @@ import {
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AppModal from '../components/AppModal';
+import { useAuth } from './auth/AuthContext';
+import AppModal from './components/app-modal';
 import LoginForm from './components/login-form';
-import { useAuth } from '../auth/AuthContext';
 
 export default function Login() {
   const { isLoading } = useAuth();

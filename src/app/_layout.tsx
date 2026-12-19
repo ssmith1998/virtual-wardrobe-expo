@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { AuthProvider, useAuth } from '../auth/AuthContext';
+import { AuthProvider, useAuth } from './auth/AuthContext';
 
 function RootNavigator() {
   const { isAuthenticated } = useAuth();

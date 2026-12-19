@@ -1,6 +1,6 @@
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Redirect } from 'expo-router';
-import { useAuth } from '../auth/AuthContext';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useAuth } from './auth/AuthContext';
 
 export default function Index() {
   const { isAuthenticated, isLoading } = useAuth();

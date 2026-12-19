@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { tokenStorage } from '../app/services/tokenStorage';
+import { tokenStorage } from '../services/tokenStorage';
 
 type AuthContextValue = {
   isAuthenticated: boolean;
