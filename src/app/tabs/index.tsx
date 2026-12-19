@@ -1,10 +1,8 @@
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useAuth } from '../auth/AuthContext';
 import AppCarousel from '../components/app-carousel';
 import AppWardrobeItem from '../components/app-wardrobe-item';
-import Button from '../components/button';
 
 const PlaceholderImage = require('../../../assets/images/dawgs.jpg');
 
@@ -30,17 +28,6 @@ const wardrobeItems = [
 ];
 
 export default function Index() {
-  const { signOut } = useAuth();
-
-  const handleSignOut = async () => {
-    try {
-      await signOut();
-    } catch (error) {
-      console.error('Failed to clear saved tokens:', error);
-      Alert.alert('Logout failed', 'Could not clear saved tokens. Please try again.');
-    }
-  };
-
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.imageContainer}>
@@ -62,7 +49,6 @@ export default function Index() {
             />
           )}
         />
-        <Button label="Log out" onPress={() => void handleSignOut()} />
       </View>
     </SafeAreaView>
   );
