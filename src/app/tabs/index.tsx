@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppCarousel from '../components/app-carousel';
 import AppWardrobeItem from '../components/app-wardrobe-item';
+import AppWardrobeItemModal from '../components/app-wardrobe-item-modal';
 import endpoints from '../services/endpoints';
 
 type WardrobeItem = {
@@ -15,6 +16,7 @@ type WardrobeItem = {
 
 export default function Index() {
   const [wardrobeItems, setWardrobeItems] = useState<WardrobeItem[]>([]);
+  const [selectedItem, setSelectedItem] = useState<WardrobeItem | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -36,6 +38,10 @@ export default function Index() {
     };
   }, []);
 
+  const handleItemPress = (item: WardrobeItem) => {
+    setSelectedItem(item);
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.imageContainer}>
@@ -53,11 +59,21 @@ export default function Index() {
               name={item.name}
               imageUrl={item.imageUrl}
               description={item.description}
-              onPress={() => console.log(`${item.name} pressed`)}
+              onPress={handleItemPress.bind(null, item)}
             />
           )}
         />
       </View>
+      <AppWardrobeItemModal
+        visible={selectedItem !== null}
+        onClose={() => setSelectedItem(null)}
+        item={selectedItem || {
+          name: 'Sample Item',
+          imageUrl: 'https://via.placeholder.com/150',
+          description: 'This is a sample wardrobe item.',
+        }}
+      >
+      </AppWardrobeItemModal>
     </SafeAreaView>
   );
 }
