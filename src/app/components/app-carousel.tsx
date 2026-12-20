@@ -82,11 +82,11 @@ const styles = StyleSheet.create({
   },
   carousel: {
     width: '100%',
-    height: 132,
+    height: 340,
     flexGrow: 0,
   },
   carouselItem: {
-    height: 132,
+    height: 340,
     alignItems: 'center',
     justifyContent: 'center',
   },

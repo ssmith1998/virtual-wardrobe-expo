@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { SymbolView } from 'expo-symbols';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -6,21 +7,33 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SymbolView } from 'expo-symbols';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../auth/AuthContext';
 import AppProfileMenu from '../components/app-profile-menu';
+import { endpoints } from '../services/endpoints';
 
-const placeholderUser = {
-  name: 'Taylor Morgan',
-  email: 'taylor.morgan@example.com',
-};
 
 export default function SettingsScreen() {
   const { signOut } = useAuth();
   const [isProfileMenuVisible, setIsProfileMenuVisible] = useState(false);
-
+  const [profileData, setProfileData] = useState({ name: '', email: '' });
   const closeProfileMenu = () => setIsProfileMenuVisible(false);
+
+  useEffect(() => {
+    fetchProfileData();
+  }, []);
+
+  const fetchProfileData = async () => {
+    try {
+      const response = await endpoints.getUserProfile();
+      setProfileData({
+        name: response.data.email,
+        email: response.data.email,
+      });
+    } catch (error) {
+      console.error('Failed to fetch profile data:', error);
+    }
+  };
 
   const handleSignOut = async () => {
     try {
@@ -35,7 +48,7 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <Pressable
-        accessibilityLabel={`Open profile options for ${placeholderUser.name}`}
+        accessibilityLabel={`Open profile options for ${profileData.name}`}
         accessibilityRole="button"
         onPress={() => setIsProfileMenuVisible(true)}
         style={({ pressed }) => [
@@ -50,7 +63,7 @@ export default function SettingsScreen() {
             tintColor="#ffd33d"
           />
         </View>
-        <Text style={styles.profileButtonName}>{placeholderUser.name}</Text>
+        <Text style={styles.profileButtonName}>{profileData.name}</Text>
         <SymbolView
           name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }}
           size={14}
@@ -63,8 +76,8 @@ export default function SettingsScreen() {
       </View>
 
       <AppProfileMenu
-        email={placeholderUser.email}
-        name={placeholderUser.name}
+        email={profileData.email}
+        name={profileData.name}
         onClose={closeProfileMenu}
         onSignOut={handleSignOut}
         visible={isProfileMenuVisible}

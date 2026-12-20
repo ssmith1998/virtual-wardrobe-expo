@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text } from 'react-native';
 
 type AppWardrobeItemProps = {
   name: string;
@@ -15,15 +15,13 @@ export default function AppWardrobeItem({ name, imageUrl, description, onPress }
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
+      <Text style={styles.name} numberOfLines={1}>
+        {name}
+      </Text>
       <Image source={{ uri: imageUrl }} style={styles.image} />
-      <View style={styles.details}>
-        <Text style={styles.name} numberOfLines={1}>
-          {name}
-        </Text>
-        <Text style={styles.description} numberOfLines={2}>
-          {description}
-        </Text>
-      </View>
+      <Text style={styles.description} numberOfLines={2}>
+        {description}
+      </Text>
     </Pressable>
   );
 }
@@ -32,10 +30,9 @@ const styles = StyleSheet.create({
   card: {
     width: 320,
     maxWidth: '100%',
-    minHeight: 112,
-    flexDirection: 'row',
+    flexDirection: 'column',
     alignItems: 'center',
-    gap: 14,
+    gap: 10,
     padding: 12,
     borderRadius: 16,
     borderWidth: 1,
@@ -46,21 +43,19 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   image: {
-    width: 76,
-    height: 88,
+    width: '100%',
+    height: 220,
     borderRadius: 10,
     backgroundColor: '#454c54',
   },
-  details: {
-    flex: 1,
-    gap: 6,
-  },
   name: {
+    alignSelf: 'stretch',
     color: '#fff',
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
   },
   description: {
+    alignSelf: 'stretch',
     color: '#c4c9cf',
     fontSize: 14,
     lineHeight: 20,

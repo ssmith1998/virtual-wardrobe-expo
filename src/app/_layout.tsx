@@ -8,7 +8,7 @@ function RootNavigator() {
     <Stack>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Protected guard={!isAuthenticated} redirectTo="tabs">
-        <Stack.Screen name="login" />
+        <Stack.Screen name="login" options={{ title: '' }} />
       </Stack.Protected>
       <Stack.Protected guard={isAuthenticated} redirectTo="login">
         <Stack.Screen name="tabs" options={{ headerShown: false }} />

@@ -5,8 +5,8 @@ export const endpoints = {
     api.post('/api/login', data),
   refreshToken: (data: { refreshToken: string }) =>
     api.post('/api/refresh', data),
-  getUserProfile: () => api.get('/api/user/profile'),
-  updateUserProfile: (data: any) => api.put('/api/user/profile', data),
+  getUserProfile: async () => api.get('/api/user'),
+  updateUserProfile: (data: any) => api.put('/api/user', data),
   getWardrobeItems: async () => api.get('/api/wardrobe'),
   addWardrobeItem: (data: any) => api.post('/api/wardrobe/items', data),
   updateWardrobeItem: (id: string, data: any) =>
