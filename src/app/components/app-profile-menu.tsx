@@ -49,7 +49,7 @@ export default function AppProfileMenu({
               <SymbolView
                 name={{ ios: 'xmark', android: 'close', web: 'close' }}
                 size={16}
-                tintColor="#c4c9cf"
+                tintColor="#716B61"
               />
             </Pressable>
           </View>
@@ -59,7 +59,7 @@ export default function AppProfileMenu({
               <SymbolView
                 name={{ ios: 'person.fill', android: 'person', web: 'person' }}
                 size={26}
-                tintColor="#ffd33d"
+                tintColor="#D9A92F"
               />
             </View>
             <View style={styles.profileText}>
@@ -83,7 +83,7 @@ export default function AppProfileMenu({
                 web: 'logout',
               }}
               size={18}
-              tintColor="#ff8d8d"
+              tintColor="#B84A4A"
             />
             <Text style={styles.signOutLabel}>Sign out</Text>
           </Pressable>
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   backdrop: {
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    backgroundColor: 'rgba(35, 31, 24, 0.42)',
   },
   profileSheet: {
     width: '100%',
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    backgroundColor: '#343a40',
+    backgroundColor: '#FFFEFC',
   },
   sheetHandle: {
     width: 38,
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: 18,
     borderRadius: 2,
-    backgroundColor: '#747b84',
+    backgroundColor: '#D8D1C5',
   },
   sheetHeader: {
     flexDirection: 'row',
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sheetTitle: {
-    color: '#fff',
+    color: '#2E2B26',
     fontSize: 20,
     fontWeight: '700',
   },
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 18,
-    backgroundColor: '#454c54',
+    backgroundColor: '#F0ECE4',
   },
   profileDetails: {
     flexDirection: 'row',
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     gap: 14,
     padding: 16,
     borderRadius: 16,
-    backgroundColor: '#25292e',
+    backgroundColor: '#F7F4ED',
   },
   largeProfileIcon: {
     width: 52,
@@ -155,19 +155,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 26,
-    backgroundColor: '#454c54',
+    backgroundColor: '#E8E1D5',
   },
   profileText: {
     flex: 1,
     gap: 4,
   },
   profileName: {
-    color: '#fff',
+    color: '#2E2B26',
     fontSize: 16,
     fontWeight: '600',
   },
   profileEmail: {
-    color: '#c4c9cf',
+    color: '#716B61',
     fontSize: 14,
   },
   signOutButton: {
@@ -178,10 +178,10 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 16,
     borderRadius: 14,
-    backgroundColor: '#25292e',
+    backgroundColor: '#F7F4ED',
   },
   signOutLabel: {
-    color: '#ff8d8d',
+    color: '#B84A4A',
     fontSize: 15,
     fontWeight: '600',
   },

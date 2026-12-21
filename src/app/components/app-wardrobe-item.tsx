@@ -1,28 +1,61 @@
-import { Image, Pressable, StyleSheet, Text } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import type { WardrobeItemUpdate } from '../../types/wardrobe';
 
-type AppWardrobeItemProps = {
-  name: string;
-  imageUrl: string;
-  description: string;
+type AppWardrobeItemProps = WardrobeItemUpdate & {
   onPress: () => void;
+  onEdit: () => void;
 };
 
-export default function AppWardrobeItem({ name, imageUrl, description, onPress }: AppWardrobeItemProps) {
+export default function AppWardrobeItem({
+  name,
+  imageUrl,
+  description,
+  onPress,
+  onEdit,
+}: AppWardrobeItemProps) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${name}. ${description}`}
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-    >
-      <Text style={styles.name} numberOfLines={1}>
-        {name}
-      </Text>
-      <Image source={{ uri: imageUrl }} style={styles.image} />
-      <Text style={styles.description} numberOfLines={2}>
-        {description}
-      </Text>
-    </Pressable>
+    <View style={styles.card}>
+      <View style={styles.titleRow}>
+        <Text style={styles.name} numberOfLines={1}>
+          {name}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Edit ${name}`}
+          onPress={onEdit}
+          style={({ pressed }) => [
+            styles.editButton,
+            pressed && styles.editButtonPressed,
+          ]}
+        >
+          <SymbolView
+            name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
+            size={16}
+            tintColor="#655D50"
+          />
+        </Pressable>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${name}. ${description}`}
+        accessibilityHint="Opens item details"
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.itemDetails,
+          pressed && styles.itemDetailsPressed,
+        ]}
+      >
+        <Image
+          resizeMode="cover"
+          source={{ uri: imageUrl }}
+          style={styles.image}
+        />
+        <Text style={styles.description} numberOfLines={2}>
+          {description}
+        </Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -32,31 +65,60 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     flexDirection: 'column',
     alignItems: 'center',
-    gap: 10,
-    padding: 12,
-    borderRadius: 16,
+    gap: 12,
+    padding: 14,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#454c54',
-    backgroundColor: '#343a40',
+    borderColor: '#E8E1D5',
+    backgroundColor: '#FFFEFC',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 3,
   },
-  pressed: {
-    opacity: 0.75,
+  titleRow: {
+    width: '100%',
+    minHeight: 36,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  editButton: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 17,
+    backgroundColor: '#F0ECE4',
+  },
+  editButtonPressed: {
+    opacity: 0.7,
+  },
+  itemDetails: {
+    width: '100%',
+    alignItems: 'center',
+    gap: 12,
+  },
+  itemDetailsPressed: {
+    opacity: 0.9,
   },
   image: {
     width: '100%',
     height: 220,
-    borderRadius: 10,
-    backgroundColor: '#454c54',
+    borderRadius: 14,
+    backgroundColor: '#F0ECE4',
   },
   name: {
-    alignSelf: 'stretch',
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
+    flex: 1,
+    color: '#2E2B26',
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: '700',
   },
   description: {
     alignSelf: 'stretch',
-    color: '#c4c9cf',
+    color: '#716B61',
     fontSize: 14,
     lineHeight: 20,
   },

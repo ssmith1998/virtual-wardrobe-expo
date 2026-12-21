@@ -1,3 +1,4 @@
+import type { WardrobeItem, WardrobeItemUpdate } from '../../types/wardrobe';
 import api from './api';
 
 export const endpoints = {
@@ -7,10 +8,10 @@ export const endpoints = {
     api.post('/api/refresh', data),
   getUserProfile: async () => api.get('/api/user'),
   updateUserProfile: (data: any) => api.put('/api/user', data),
-  getWardrobeItems: async () => api.get('/api/wardrobe'),
+  getWardrobeItems: async () => api.get<WardrobeItem[]>('/api/wardrobe'),
   addWardrobeItem: (data: any) => api.post('/api/wardrobe/items', data),
-  updateWardrobeItem: (id: string, data: any) =>
-    api.put(`/api/wardrobe/items/${id}`, data),
+  updateWardrobeItem: (id: string, data: WardrobeItemUpdate) =>
+    api.put(`/api/clothing-items/${id}`, data),
   deleteWardrobeItem: (id: string) => api.delete(`/api/wardrobe/items/${id}`),
   getOutfitSuggestions: () => api.get('/api/outfits/suggestions'),
   getOutfitDetails: (id: string) => api.get(`/api/outfits/${id}`),

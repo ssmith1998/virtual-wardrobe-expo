@@ -82,11 +82,11 @@ const styles = StyleSheet.create({
   },
   carousel: {
     width: '100%',
-    height: 340,
+    height: 360,
     flexGrow: 0,
   },
   carouselItem: {
-    height: 340,
+    height: 360,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -102,10 +102,10 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#747b84',
+    backgroundColor: '#D8D1C5',
   },
   activePageDot: {
     width: 20,
-    backgroundColor: '#ffd33d',
+    backgroundColor: '#D9A92F',
   },
 });

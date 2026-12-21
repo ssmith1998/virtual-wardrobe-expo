@@ -3,10 +3,10 @@ import { NativeTabs } from 'expo-router/native-tabs';
 export default function TabLayout() {
   return (
     <NativeTabs
-    tintColor="#dbd4d4"
-    backgroundColor="#25292e"
-    indicatorColor="rgba(255, 211, 61, 0.2)"
-    rippleColor="rgba(255, 211, 61, 0.3)"
+      tintColor="#655D50"
+      backgroundColor="#FFFEFC"
+      indicatorColor="rgba(217, 169, 47, 0.2)"
+      rippleColor="rgba(217, 169, 47, 0.16)"
     >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
@@ -29,7 +29,6 @@ export default function TabLayout() {
           md="settings"
         />
       </NativeTabs.Trigger>
-      
     </NativeTabs>
   );
 }

@@ -60,14 +60,14 @@ export default function SettingsScreen() {
           <SymbolView
             name={{ ios: 'person.fill', android: 'person', web: 'person' }}
             size={18}
-            tintColor="#ffd33d"
+            tintColor="#D9A92F"
           />
         </View>
         <Text style={styles.profileButtonName}>{profileData.name}</Text>
         <SymbolView
           name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }}
           size={14}
-          tintColor="#c4c9cf"
+          tintColor="#716B61"
         />
       </Pressable>
 
@@ -89,7 +89,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#25292e',
+    backgroundColor: '#F7F4ED',
     paddingHorizontal: 20,
   },
   profileButton: {
@@ -101,8 +101,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#454c54',
-    backgroundColor: '#343a40',
+    borderColor: '#E8E1D5',
+    backgroundColor: '#FFFEFC',
   },
   pressed: {
     opacity: 0.75,
@@ -113,10 +113,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 14,
-    backgroundColor: '#454c54',
+    backgroundColor: '#F0ECE4',
   },
   profileButtonName: {
-    color: '#fff',
+    color: '#2E2B26',
     fontSize: 14,
     fontWeight: '600',
   },
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    color: '#fff',
+    color: '#2E2B26',
     fontSize: 20,
     fontWeight: '600',
   },
