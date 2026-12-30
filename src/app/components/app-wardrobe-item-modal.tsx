@@ -1,5 +1,7 @@
 
-import { useEffect, useState } from 'react';
+import type { ImagePickerAsset } from 'expo-image-picker';
+import * as ImagePicker from 'expo-image-picker';
+import { useState } from 'react';
 import {
     Image,
     Modal,
@@ -10,48 +12,111 @@ import {
     TextInput,
     View,
 } from 'react-native';
-import type { WardrobeItem } from '../../types/wardrobe';
+import type { WardrobeItemForm, WardrobeItemUpdate } from '../../types/wardrobe';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (!isRecord(error)) {
+    return fallback;
+  }
+
+  const response = isRecord(error.response) ? error.response : null;
+  const responseData = response?.data;
+  if (isRecord(responseData)) {
+    const candidate =
+      responseData.message ?? responseData.error ?? responseData.detail;
+    if (typeof candidate === 'string' && candidate.trim()) {
+      return candidate.trim();
+    }
+    if (
+      isRecord(candidate) &&
+      typeof candidate.message === 'string' &&
+      candidate.message.trim()
+    ) {
+      return candidate.message.trim();
+    }
+  } else if (typeof responseData === 'string') {
+    const message = responseData.trim();
+    if (message && message.length <= 240 && !message.startsWith('<')) {
+      return message;
+    }
+  }
+
+  if (typeof response?.status === 'number') {
+    return `${fallback} (HTTP ${response.status}).`;
+  }
+  if (typeof error.message === 'string' && error.message.trim()) {
+    return error.message.trim();
+  }
+  return fallback;
+}
 
 type AppWardrobeItemModalProps = {
   visible: boolean;
   onClose: () => void;
-  item: WardrobeItem;
-  startInEditMode: boolean;
-  onSave: (item: WardrobeItem) => Promise<void>;
+  item: WardrobeItemUpdate;
+  mode: 'view' | 'edit' | 'create';
+  onSave: (item: WardrobeItemForm) => Promise<void>;
 };
 
 export default function AppWardrobeItemModal({
   visible,
   onClose,
   item,
-  startInEditMode,
+  mode,
   onSave,
 }: AppWardrobeItemModalProps) {
-  const [isEditing, setIsEditing] = useState(startInEditMode);
+  const [isEditing, setIsEditing] = useState(mode !== 'view');
   const [isSaving, setIsSaving] = useState(false);
+  const [isPickingImage, setIsPickingImage] = useState(false);
   const [name, setName] = useState(item.name);
-  const [imageUrl, setImageUrl] = useState(item.imageUrl);
   const [description, setDescription] = useState(item.description);
+  const [selectedImage, setSelectedImage] = useState<ImagePickerAsset | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    setIsEditing(startInEditMode);
-    setName(item.name);
-    setImageUrl(item.imageUrl);
-    setDescription(item.description);
+  const handlePickImage = async () => {
+    setIsPickingImage(true);
     setErrorMessage(null);
-  }, [item, startInEditMode]);
+
+    try {
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setErrorMessage('Photo library access is required to choose an image.');
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.85,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        setSelectedImage(result.assets[0]);
+      }
+    } catch (error: unknown) {
+      console.error('Failed to select wardrobe image:', error);
+      setErrorMessage(
+        getErrorMessage(error, 'Could not open your photos. Please try again.')
+      );
+    } finally {
+      setIsPickingImage(false);
+    }
+  };
 
   const handleSave = async () => {
-    const updatedItem = {
-      ...item,
-      name: name?.trim(),
-      imageUrl: imageUrl?.trim(),
-      description: description?.trim(),
-    };
+    const trimmedName = name.trim();
 
-    if (!updatedItem.name || !updatedItem.imageUrl) {
-      setErrorMessage('Name and image URL are required.');
+    if (!trimmedName) {
+      setErrorMessage('An item name is required.');
+      return;
+    }
+    if (mode === 'create' && !selectedImage) {
+      setErrorMessage('Choose an image from your phone to add this item.');
       return;
     }
 
@@ -59,10 +124,16 @@ export default function AppWardrobeItemModal({
     setErrorMessage(null);
 
     try {
-      await onSave(updatedItem);
+      await onSave({
+        name: trimmedName,
+        description: description.trim(),
+        image: selectedImage,
+      });
     } catch (error: unknown) {
-      console.error('Failed to update wardrobe item:', error);
-      setErrorMessage('Could not save changes. Please try again.');
+      console.error('Failed to save wardrobe item:', error);
+      setErrorMessage(
+        getErrorMessage(error, 'Could not save the item. Please try again.')
+      );
       setIsSaving(false);
       return;
     }
@@ -71,7 +142,20 @@ export default function AppWardrobeItemModal({
     onClose();
   };
 
-  const previewImageUrl = imageUrl.trim();
+  const previewImageUrl = selectedImage?.uri ?? item.imageUrl.trim();
+  const imagePreview = previewImageUrl ? (
+    <Image
+      accessibilityLabel={`${name} image`}
+      source={{ uri: previewImageUrl }}
+      style={styles.modalImage}
+    />
+  ) : (
+    <View style={[styles.modalImage, styles.imagePlaceholder]}>
+      <Text style={styles.imagePlaceholderText}>
+        {isEditing ? 'Tap to choose an image' : 'No image available'}
+      </Text>
+    </View>
+  );
 
   return (
     <Modal
@@ -87,45 +171,56 @@ export default function AppWardrobeItemModal({
           style={styles.modalScrollView}
         >
           <Text style={styles.modalTitle}>
-            {isEditing ? 'Edit wardrobe item' : item.name}
+            {mode === 'create'
+              ? 'Add wardrobe item'
+              : isEditing
+                ? 'Edit wardrobe item'
+                : item.name}
           </Text>
-          {previewImageUrl ? (
-            <Image
-              accessibilityLabel={`${name} image`}
-              source={{ uri: previewImageUrl }}
-              style={styles.modalImage}
-            />
+          {isEditing ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                previewImageUrl
+                  ? 'Choose a different image from your phone'
+                  : 'Choose an image from your phone'
+              }
+              accessibilityState={{
+                disabled: isSaving || isPickingImage,
+              }}
+              disabled={isSaving || isPickingImage}
+              onPress={() => {
+                void handlePickImage();
+              }}
+              style={styles.imagePreviewButton}
+            >
+              {imagePreview}
+              {previewImageUrl ? (
+                <View pointerEvents="none" style={styles.imagePickerHint}>
+                  <Text style={styles.imagePickerHintText}>
+                    {isPickingImage ? 'Opening photos...' : 'Tap to change'}
+                  </Text>
+                </View>
+              ) : null}
+            </Pressable>
           ) : (
-            <View style={[styles.modalImage, styles.imagePlaceholder]}>
-              <Text style={styles.imagePlaceholderText}>Add an image URL</Text>
-            </View>
+            imagePreview
           )}
           {isEditing ? (
             <View style={styles.form}>
               <Text style={styles.fieldLabel}>Item name</Text>
               <TextInput
                 accessibilityLabel="Item name"
-                editable={!isSaving}
+                editable={!isSaving && !isPickingImage}
                 onChangeText={setName}
                 placeholder="Item name"
                 style={styles.input}
                 value={name}
               />
-              <Text style={styles.fieldLabel}>Image URL</Text>
-              <TextInput
-                accessibilityLabel="Image URL"
-                autoCapitalize="none"
-                autoCorrect={false}
-                editable={!isSaving}
-                onChangeText={setImageUrl}
-                placeholder="https://..."
-                style={styles.input}
-                value={imageUrl}
-              />
               <Text style={styles.fieldLabel}>Description</Text>
               <TextInput
                 accessibilityLabel="Description"
-                editable={!isSaving}
+                editable={!isSaving && !isPickingImage}
                 multiline
                 onChangeText={setDescription}
                 placeholder="Add a description"
@@ -138,15 +233,21 @@ export default function AppWardrobeItemModal({
             <Text style={styles.modalDescription}>{item.description}</Text>
           )}
           {errorMessage ? (
-            <Text style={styles.errorMessage}>{errorMessage}</Text>
+            <View style={styles.errorBanner}>
+              <Text style={styles.errorMessage}>{errorMessage}</Text>
+            </View>
           ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
-              isEditing ? 'Save wardrobe item changes' : 'Edit wardrobe item'
+              isEditing
+                ? mode === 'create'
+                  ? 'Create wardrobe item'
+                  : 'Save wardrobe item changes'
+                : 'Edit wardrobe item'
             }
             accessibilityState={{ disabled: isSaving }}
-            disabled={isSaving}
+            disabled={isSaving || isPickingImage}
             onPress={() => {
               if (isEditing) {
                 void handleSave();
@@ -156,24 +257,28 @@ export default function AppWardrobeItemModal({
             }}
             style={({ pressed }) => [
               styles.closeButton,
-              pressed && !isSaving && styles.closeButtonPressed,
+              pressed && !isSaving && !isPickingImage &&
+                styles.closeButtonPressed,
             ]}
           >
             <Text style={styles.closeButtonText}>
               {isSaving
                 ? 'Saving...'
                 : isEditing
-                  ? 'Save changes'
+                  ? mode === 'create'
+                    ? 'Add item'
+                    : 'Save changes'
                   : 'Edit item'}
             </Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            disabled={isSaving}
+            disabled={isSaving || isPickingImage}
             onPress={onClose}
             style={({ pressed }) => [
               styles.cancelButton,
-              pressed && !isSaving && styles.closeButtonPressed,
+              pressed && !isSaving && !isPickingImage &&
+                styles.closeButtonPressed,
             ]}
           >
             <Text style={styles.cancelButtonText}>
@@ -225,6 +330,23 @@ const styles = StyleSheet.create({
     color: '#716B61',
     fontSize: 14,
   },
+  imagePreviewButton: {
+    position: 'relative',
+  },
+  imagePickerHint: {
+    position: 'absolute',
+    right: 10,
+    bottom: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: 'rgba(46, 43, 38, 0.72)',
+  },
+  imagePickerHintText: {
+    color: '#FFFEFC',
+    fontSize: 13,
+    fontWeight: '600',
+  },
   form: {
     gap: 8,
     marginTop: 16,
@@ -255,9 +377,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
   },
-  errorMessage: {
+  errorBanner: {
     marginTop: 12,
-    color: '#B84A4A',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: '#E8BDB8',
+    borderRadius: 10,
+    backgroundColor: '#FCEBE8',
+  },
+  errorMessage: {
+    color: '#9F3028',
     fontSize: 14,
     lineHeight: 20,
   },

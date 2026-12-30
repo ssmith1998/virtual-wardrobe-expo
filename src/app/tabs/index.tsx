@@ -1,17 +1,29 @@
+import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import type {
+  WardrobeItem,
+  WardrobeItemForm,
+  WardrobeItemUpdate,
+} from '../../types/wardrobe';
 import AppCarousel from '../components/app-carousel';
 import AppWardrobeItem from '../components/app-wardrobe-item';
 import AppWardrobeItemModal from '../components/app-wardrobe-item-modal';
 import endpoints from '../services/endpoints';
-import type { WardrobeItem } from '../../types/wardrobe';
+
+const EMPTY_WARDROBE_ITEM: WardrobeItemUpdate = {
+  name: '',
+  imageUrl: '',
+  description: '',
+};
 
 export default function Index() {
   const [wardrobeItems, setWardrobeItems] = useState<WardrobeItem[]>([]);
   const [selectedItem, setSelectedItem] = useState<WardrobeItem | null>(null);
   const [startEditingItem, setStartEditingItem] = useState(false);
+  const [isCreatingItem, setIsCreatingItem] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -36,23 +48,53 @@ export default function Index() {
   const handleItemPress = (item: WardrobeItem) => {
     setSelectedItem(item);
     setStartEditingItem(false);
+    setIsCreatingItem(false);
   };
 
   const handleItemEdit = (item: WardrobeItem) => {
     setSelectedItem(item);
     setStartEditingItem(true);
+    setIsCreatingItem(false);
+  };
+
+  const handleAddItem = () => {
+    setSelectedItem(null);
+    setStartEditingItem(false);
+    setIsCreatingItem(true);
   };
 
   const handleModalClose = () => {
     setSelectedItem(null);
     setStartEditingItem(false);
+    setIsCreatingItem(false);
   };
 
-  const handleSaveItem = async (updatedItem: WardrobeItem) => {
-    const { id, ...changes } = updatedItem;
-    await endpoints.updateWardrobeItem(id, changes);
+  const handleSaveItem = async (changes: WardrobeItemForm) => {
+    if (isCreatingItem) {
+      const { data: createdItem } = await endpoints.addWardrobeItem(changes);
+      setWardrobeItems((items) => [...items, createdItem]);
+      return;
+    }
+
+    if (!selectedItem) {
+      throw new Error('Cannot update a wardrobe item without a selection.');
+    }
+
+    const { data: updatedItem } = await endpoints.updateWardrobeItem(
+      selectedItem.id,
+      changes
+    );
     setWardrobeItems((items) =>
-      items.map((item) => (item.id === id ? updatedItem : item))
+      items.map((item) =>
+        item.id === selectedItem.id
+          ? updatedItem ?? {
+              ...item,
+              name: changes.name,
+              description: changes.description,
+              imageUrl: changes.image?.uri ?? item.imageUrl,
+            }
+          : item
+      )
     );
   };
 
@@ -74,15 +116,36 @@ export default function Index() {
           )}
         />
       </View>
-      {selectedItem ? (
+      {(selectedItem || isCreatingItem) ? (
         <AppWardrobeItemModal
           visible
           onClose={handleModalClose}
-          item={selectedItem}
-          startInEditMode={startEditingItem}
+          item={selectedItem ?? EMPTY_WARDROBE_ITEM}
+          mode={
+            isCreatingItem
+              ? 'create'
+              : startEditingItem
+                ? 'edit'
+                : 'view'
+          }
           onSave={handleSaveItem}
         />
       ) : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Add wardrobe item"
+        onPress={handleAddItem}
+        style={({ pressed }) => [
+          styles.addButton,
+          pressed && styles.addButtonPressed,
+        ]}
+      >
+        <SymbolView
+          name={{ ios: 'plus', android: 'add', web: 'add' }}
+          size={26}
+          tintColor="#2E2B26"
+        />
+      </Pressable>
     </SafeAreaView>
   );
 }
@@ -103,5 +166,26 @@ const styles = StyleSheet.create({
     fontSize: 30,
     fontWeight: '600',
     marginBottom: 8,
+  },
+  addButton: {
+    position: 'absolute',
+    right: 24,
+    bottom: 96,
+    width: 60,
+    height: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 30,
+    backgroundColor: '#E8BC4A',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    elevation: 8,
+    zIndex: 10,
+  },
+  addButtonPressed: {
+    opacity: 0.8,
+    transform: [{ scale: 0.96 }],
   },
 });
