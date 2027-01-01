@@ -1,20 +1,44 @@
-import type { WardrobeItem, WardrobeItemForm } from '../../types/wardrobe';
+import type {
+  WardrobeImageUpload,
+  WardrobeItem,
+  WardrobeItemForm,
+} from '../../types/wardrobe';
 import api from './api';
 
-type NativeImageFileDescriptor = {
+type NativeFileDescriptor = {
   uri: string;
   name: string;
   type: string;
 };
 
-function appendNativeImage(
+function appendNativeFile(
   formData: FormData,
-  image: NativeImageFileDescriptor
+  fieldName: string,
+  file: NativeFileDescriptor
 ) {
   const nativeFormData = formData as FormData & {
-    append(name: string, value: NativeImageFileDescriptor): void;
+    append(name: string, value: NativeFileDescriptor): void;
   };
-  nativeFormData.append('image', image);
+  nativeFormData.append(fieldName, file);
+}
+
+function appendUpload(
+  formData: FormData,
+  fieldName: string,
+  file: WardrobeImageUpload
+) {
+  if (file.file) {
+    formData.append(fieldName, file.file);
+    return;
+  }
+
+  const mimeType = file.mimeType ?? 'image/jpeg';
+  const extension = mimeType.split('/')[1] || 'jpg';
+  appendNativeFile(formData, fieldName, {
+    uri: file.uri,
+    name: file.fileName ?? `upload.${extension}`,
+    type: mimeType,
+  });
 }
 
 function createWardrobeItemFormData(item: WardrobeItemForm) {
@@ -23,17 +47,7 @@ function createWardrobeItemFormData(item: WardrobeItemForm) {
   formData.append('description', item.description);
 
   if (item.image) {
-    if (item.image.file) {
-      formData.append('image', item.image.file);
-    } else {
-      const mimeType = item.image.mimeType ?? 'image/jpeg';
-      const extension = mimeType.split('/')[1] || 'jpg';
-      appendNativeImage(formData, {
-        uri: item.image.uri,
-        name: item.image.fileName ?? `wardrobe-image.${extension}`,
-        type: mimeType,
-      });
-    }
+    appendUpload(formData, 'image', item.image);
   }
 
   return formData;
@@ -63,8 +77,20 @@ export const endpoints = {
       createWardrobeItemFormData(data),
       multipartHeaders
     ),
-  deleteWardrobeItem: (id: string) => api.delete(`/api/wardrobe/items/${id}`),
+  deleteWardrobeItems: (ids: string[]) =>
+    api.delete('/api/wardrobe/items', { data: { ids } }),
   getOutfitSuggestions: () => api.get('/api/outfits/suggestions'),
+  recommendOutfits: (prompt: string, files: WardrobeImageUpload[]) => {
+    const formData = new FormData();
+    formData.append('prompt', prompt);
+    files.forEach((file) => appendUpload(formData, 'files', file));
+
+    return api.post<WardrobeItem[]>(
+      '/api/outfits/recommend',
+      formData,
+      multipartHeaders
+    );
+  },
   getOutfitDetails: (id: string) => api.get(`/api/outfits/${id}`),
   createOutfit: (data: any) => api.post('/api/outfits', data),
   updateOutfit: (id: string, data: any) => api.put(`/api/outfits/${id}`, data),

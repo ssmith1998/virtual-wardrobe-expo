@@ -1,6 +1,13 @@
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type {
@@ -24,6 +31,7 @@ export default function Index() {
   const [selectedItem, setSelectedItem] = useState<WardrobeItem | null>(null);
   const [startEditingItem, setStartEditingItem] = useState(false);
   const [isCreatingItem, setIsCreatingItem] = useState(false);
+  const [isDeletingItem, setIsDeletingItem] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -69,10 +77,51 @@ export default function Index() {
     setIsCreatingItem(false);
   };
 
+  const deleteItem = async (item: WardrobeItem) => {
+    setIsDeletingItem(true);
+
+    try {
+      await endpoints.deleteWardrobeItems([item.id]);
+      setWardrobeItems((items) => items.filter(({ id }) => id !== item.id));
+    } catch (error: unknown) {
+      console.error('Failed to delete wardrobe item:', error);
+      const message =
+        error instanceof Error ? error.message : 'Please try again.';
+      const alertMessage = `Could not delete "${item.name}". ${message}`;
+
+      if (Platform.OS === 'web') {
+        window.alert(alertMessage);
+      } else {
+        Alert.alert('Could not delete item', alertMessage);
+      }
+    } finally {
+      setIsDeletingItem(false);
+    }
+  };
+
+  const handleItemDelete = (item: WardrobeItem) => {
+    const confirmationMessage = `Delete "${item.name}"? This cannot be undone.`;
+    const confirmDelete = () => {
+      void deleteItem(item);
+    };
+
+    if (Platform.OS === 'web') {
+      if (window.confirm(confirmationMessage)) {
+        confirmDelete();
+      }
+      return;
+    }
+
+    Alert.alert('Delete wardrobe item?', confirmationMessage, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: confirmDelete },
+    ]);
+  };
+
   const handleSaveItem = async (changes: WardrobeItemForm) => {
     if (isCreatingItem) {
       const { data: createdItem } = await endpoints.addWardrobeItem(changes);
-      setWardrobeItems((items) => [...items, createdItem]);
+      setWardrobeItems((items) => [createdItem, ...items]);
       return;
     }
 
@@ -112,6 +161,8 @@ export default function Index() {
               description={item.description}
               onPress={() => handleItemPress(item)}
               onEdit={() => handleItemEdit(item)}
+              onDelete={() => handleItemDelete(item)}
+              isDeleting={isDeletingItem}
             />
           )}
         />
